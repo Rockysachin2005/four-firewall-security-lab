@@ -1,0 +1,23 @@
+services:
+  gateway:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on: [waf]
+    networks: [middle]
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    environment:
+      BACKEND: http://app:3000
+      MODSEC_RULE_ENGINE: "On"
+      PARANOIA: 1
+    networks: [middle, inner]
+  app:
+    image: bkimminich/juice-shop
+    networks: [inner]
+networks:
+  middle:
+  inner:
+    internal: true
